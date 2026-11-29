@@ -1,4 +1,4 @@
-"""Build the double-sided A4 exercise sheet with ReportLab, uharfbuzz and svglib."""
+"""Build the A4 song layout and exercises with ReportLab, uharfbuzz and svglib."""
 
 from pathlib import Path
 
@@ -23,7 +23,9 @@ INK = "#151515"
 GREEN = "#397020"
 BLUE = "#00658a"
 ORANGE = "#994615"
+RUST = "#8d4023"
 LINE = "#c5d2c0"
+DIALOGUE_GAP = 36
 
 CAR = (
     ("— Како́го цве́та маши́на Па́ши?", "— Kakóva tsvhyéta maswы́na Paswы?"),
@@ -67,9 +69,14 @@ DIALOGUES_RIGHT = (
         ("— Хорошо́, го.", "— Haraswó, go."),
     ),
 )
-WORDS = ("со́лнце", "голова́", "во́лосы", "жва́чка", "тетра́дь", "карма́н", "но́мер")
 PICTURES = ("sun", "head", "hair", "notebook", "gum")
-XITSONGA = (
+CHORUS_XITSONGA = (
+    "Chepisi hi xifihlulo,",
+    "Coca-Cola hi xilalelo.",
+    "Ndzi karhele ngopfu.",
+    "Wena a ndzi ku lavi.",
+)
+VERSE_XITSONGA = (
     (
         "Dyambu a ri tlanga emisisi ya wena",
         "A hi ku chava, hakunene a hi ku chava",
@@ -140,25 +147,43 @@ def heading(canvas, title):
     rule(canvas, 113)
 
 
-def exercises(canvas):
+def song_stanza(canvas, translation, top, leading):
+    write(canvas, "Кири́ллица", MARGIN, top, 12, "Bold")
+    write(canvas, "Трансли́т", RIGHT, top, 12, "Bold", BLUE)
+    canvas.setLineWidth(0.5)
+    for x, color in ((MARGIN, "#a4a4a4"), (RIGHT, "#78a4b5")):
+        canvas.setStrokeColor(HexColor(color))
+        for index in range(len(translation)):
+            y = HEIGHT - top - (index + 1) * leading
+            canvas.line(x, y, x + COLUMN_WIDTH, y)
+
+    top += len(translation) * leading + 29
+    block_width = max(pdfmetrics.stringWidth(line, "Literata", 14) for line in translation)
+    x = (WIDTH - block_width) / 2
+    for index, line in enumerate(translation):
+        write(canvas, line, x, top + index * 21, 14, "Literata", RUST)
+
+
+def chorus(canvas):
     heading(canvas, "жва́чка")
+    write(canvas, "Припе́в", MARGIN, 155, 17, "Bold")
+    song_stanza(canvas, CHORUS_XITSONGA, 200, 36)
+
+
+def verse(canvas):
+    heading(canvas, "Купле́т 1")
+    for index, stanza in enumerate(VERSE_XITSONGA):
+        song_stanza(canvas, stanza, 155 + index * 296, 29)
+
+
+def exercises(canvas):
+    heading(canvas, "Упражне́ние")
     write(canvas, "Exercise. Recall names of these words:", MARGIN, 154, 16, "Bold")
-    pitch = (WIDTH - 2 * MARGIN) / len(PICTURES)
-    for index, picture in enumerate(PICTURES):
-        draw_object(canvas, picture, MARGIN + (index + .5) * pitch, HEIGHT - 219, 72)
-
-    rule(canvas, 285)
-    write(canvas, "Слова́", MARGIN, 312, 14, "Bold", GREEN)
-    x = MARGIN
-    for word in WORDS:
-        write(canvas, word, x, 339, 13, "Bold")
-        x += pdfmetrics.stringWidth(word, "Bold", 13) + 18
-
-    rule(canvas, 372)
-    write(canvas, "Xitsonga", MARGIN, 405, 15, "Bold", GREEN)
-    for stanza_index, stanza in enumerate(XITSONGA):
-        for index, line in enumerate(stanza):
-            write(canvas, line, MARGIN, 443 + stanza_index * 135 + index * 26, 14, "Literata")
+    pitch = (WIDTH - 2 * MARGIN) / 3
+    for row, pictures in enumerate((PICTURES[:3], PICTURES[3:])):
+        for index, picture in enumerate(pictures):
+            x = WIDTH / 2 + (index - (len(pictures) - 1) / 2) * pitch
+            draw_object(canvas, picture, x, HEIGHT - 258 - row * 168, 128)
 
 
 def dialogues(canvas):
@@ -173,14 +198,13 @@ def dialogues(canvas):
     canvas.setLineWidth(1.5)
     canvas.line(MARGIN, HEIGHT - 132, MARGIN, HEIGHT - (left - 9))
 
-    left += 12
     for group in DIALOGUES_LEFT:
-        left = dialogue(canvas, group, MARGIN, left + 12)
+        left = dialogue(canvas, group, MARGIN, left + DIALOGUE_GAP)
 
     right = 144
     for group in DIALOGUES_RIGHT:
-        right = dialogue(canvas, group, RIGHT, right) + 12
-    assert max(left, right) < HEIGHT - MARGIN
+        right = dialogue(canvas, group, RIGHT, right) + DIALOGUE_GAP
+    assert max(left, right - DIALOGUE_GAP) < HEIGHT - MARGIN
 
 
 def build():
@@ -196,10 +220,9 @@ def build():
     canvas.setTitle("жва́чка · Упражне́ния")
     canvas.setViewerPreference("PrintScaling", "None")
     canvas.setViewerPreference("Duplex", "DuplexFlipLongEdge")
-    exercises(canvas)
-    canvas.showPage()
-    dialogues(canvas)
-    canvas.showPage()
+    for page in (chorus, verse, exercises, dialogues):
+        page(canvas)
+        canvas.showPage()
     canvas.save()
     print(OUTPUT)
 
