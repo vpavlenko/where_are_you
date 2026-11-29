@@ -144,6 +144,10 @@
     "zhvachka-a4.pdf": {
       "bytes": 67073,
       "sha256": "b407e904f3d32a943181f981fc0e35f329fd5f86f3fd6f2f0d47f5010715f37f"
+    },
+    "zhvachka-dialogues-a4.pdf": {
+      "bytes": 33640,
+      "sha256": "29555e2093a60aa26a2f2fd205b1e40286bbe7e921a8fd6fcd63d26894b403e0"
     }
   }
 }
