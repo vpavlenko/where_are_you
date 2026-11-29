@@ -140,6 +140,10 @@
     "zhiza-practice-a4.pdf": {
       "bytes": 123813,
       "sha256": "20d8cd405a4e8e59f020a1897195af31d5601515c1435983b0e096e6fc4b9487"
+    },
+    "zhvachka-a4.pdf": {
+      "bytes": 67073,
+      "sha256": "b407e904f3d32a943181f981fc0e35f329fd5f86f3fd6f2f0d47f5010715f37f"
     }
   }
 }
