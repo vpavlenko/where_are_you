@@ -146,8 +146,12 @@
       "sha256": "b407e904f3d32a943181f981fc0e35f329fd5f86f3fd6f2f0d47f5010715f37f"
     },
     "zhvachka-dialogues-a4.pdf": {
-      "bytes": 70894,
-      "sha256": "5c61a4840600e3f536399d726277d4e8897048fed45f8b017554c27a4cd4fed6"
+      "bytes": 70756,
+      "sha256": "0108b0b2ad2a46e4812f7896f49266505680e9e8f4a46437465af6bdd16b5c6e"
+    },
+    "zhiza-letter-practice-a4.pdf": {
+      "bytes": 32356,
+      "sha256": "fe08c03a04f9710c9afec757e734e909926397bc43736abe4dee6d52cb4ddd46"
     }
   }
 }
