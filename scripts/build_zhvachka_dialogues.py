@@ -184,12 +184,11 @@ def song(canvas):
 def exercises(canvas):
     heading(canvas, "Упражне́ние")
     write(canvas, "Exercise. Recall names of these words:", MARGIN, 154, 16, "Bold")
-    pitch = (WIDTH - 2 * MARGIN) / 3
-    for row, pictures in enumerate((PICTURES[:3], PICTURES[3:])):
-        for index, picture in enumerate(pictures):
-            x = WIDTH / 2 + (index - (len(pictures) - 1) / 2) * pitch
-            draw_object(canvas, picture, x, HEIGHT - 258 - row * 168, 128)
-    write(canvas, "Местоиме́ния", MARGIN, 530, 16, "Bold")
+    pitch = (WIDTH - 2 * MARGIN) / len(PICTURES)
+    for index, picture in enumerate(PICTURES):
+        x = MARGIN + (index + 0.5) * pitch
+        draw_object(canvas, picture, x, HEIGHT - 218, 64)
+    write(canvas, "Местоиме́ния", MARGIN, 296, 16, "Bold")
     gap = 14
     width = (WIDTH - 2 * MARGIN - gap * (len(PRONOUNS) - 1)) / len(PRONOUNS)
     for index, (_, russian, cue) in enumerate(PRONOUNS):
@@ -197,11 +196,11 @@ def exercises(canvas):
         center = x + width / 2
         ru_width = pdfmetrics.stringWidth(russian, "Bold", 13)
         cue_width = pdfmetrics.stringWidth(cue, "Sans", 11.1)
-        write(canvas, russian, center - ru_width / 2, 560, 13, "Bold")
-        write(canvas, cue, center - cue_width / 2, 577, 11.1, color=BLUE)
+        write(canvas, russian, center - ru_width / 2, 326, 13, "Bold")
+        write(canvas, cue, center - cue_width / 2, 343, 11.1, color=BLUE)
         canvas.setStrokeColor(HexColor("#a4a4a4"))
         canvas.setLineWidth(0.5)
-        canvas.line(x, HEIGHT - 601, x + width, HEIGHT - 601)
+        canvas.line(x, HEIGHT - 367, x + width, HEIGHT - 367)
 
 
 def dialogues(canvas):

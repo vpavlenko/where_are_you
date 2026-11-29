@@ -85,8 +85,7 @@ def picture_page():
     )
     return (
         f'<h3 class="picture-prompt" lang="en">{PICTURE_PROMPT}</h3>'
-        f'<div class="pictures">{"".join(images[:3])}</div>'
-        f'<div class="pictures">{"".join(images[3:])}</div>'
+        f'<div class="pictures">{"".join(images)}</div>'
         f'<section class="pronouns"><h3>Местоиме́ния</h3><div class="pronoun-columns">{pronouns}</div></section>'
     )
 
