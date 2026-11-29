@@ -6,6 +6,25 @@ Responsive HTML adaptation of the story in `unnamed-file-331.pdf` (Nal’ibali, 
 
 The 16 original booklet pages are restored to reading order from PDF pages 5, 6, 11 and 12. Text remains selectable and responsive, with both source languages, page anchors, language selection, and adjustable text size. No print imposition is retained.
 
+## Local development
+
+Run `pnpm run dev` from the repository root and open <http://127.0.0.1:5173/>.
+If the generated `companion/site/` exists, the homepage opens the Zhiza
+companion. The story reader is available at `/reader/` and is also the
+homepage on a fresh checkout. Set `PORT` to use a different port.
+
+The local homepages include a Songs section when the recordings are present
+in `output/`. The server recognizes the original MP3 ending in
+` [t-QCaEA_N6k].mp3` and `ya-na-solnyshke-lezhu.mp3`. To extract the latter
+from the downloaded video, run:
+
+```sh
+mkdir -p output
+ffmpeg -i tmp/song-video/x_piwY-YpGg.mp4 -vn -c:a libmp3lame -q:a 2 output/ya-na-solnyshke-lezhu.mp3
+```
+
+The dev server adds the song links at request time. The recordings stay on disk.
+
 ## Source extraction
 
 Python 3 with PyMuPDF and Pillow is required only to repeat extraction and generation. The delivered website has no runtime dependencies.
