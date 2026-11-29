@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>жва́чка · Редактор</title>
+  <link rel="icon" href="data:,">
+  <style>
+    /* FONTS */
+    /* PALETTE */
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #eff2ec; font-family: Golos, sans-serif; }
+    p, h1, h2, h3, fieldset { margin: 0; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .toolbar {
+      position: sticky; z-index: 1; top: 0; background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    .bar, .editor {
+      width: min(210mm, calc(100% - 32px)); margin-inline: auto;
+    }
+    .bar {
+      min-height: 58px; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 8px 0;
+    }
+    .bar h1 { font-size: 18px; font-weight: 700; }
+    button {
+      border: 1px solid var(--green); border-radius: 5px; padding: 8px 16px;
+      background: var(--green); color: white; cursor: pointer; font: inherit;
+    }
+    button:hover { background: white; color: var(--green); }
+    .editor {
+      margin-block: 20px; padding: 20px 22px; background: #fff;
+      border: 1px solid var(--line); border-radius: 6px;
+      display: grid; gap: 18px;
+    }
+    fieldset { min-width: 0; padding: 0; border: 0; }
+    legend { padding: 0; margin-bottom: 7px; font-size: 17px; font-weight: 700; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    label { display: grid; gap: 5px; font-size: 13px; }
+    textarea {
+      width: 100%; min-height: 5em; resize: vertical; padding: 8px 10px;
+      border: 1px solid #a9b2a4; border-radius: 4px; color: inherit;
+      background: #fff; font: 16px/1.4 Golos, sans-serif;
+    }
+    textarea:invalid { border-color: var(--orange); }
+    .field-error { color: var(--orange); }
+    main { display: grid; gap: 18px; padding-bottom: 24px; }
+    .sheet {
+      width: min(210mm, calc(100% - 32px)); min-height: 296mm;
+      margin: 0 auto; padding: 26pt 38pt 28pt; background: #fff;
+      box-shadow: 0 1px 4px #27362424;
+    }
+    .sheet-header { border-bottom: 0.55pt solid var(--line); padding-bottom: 14pt; }
+    .wordmark { display: block; font: 13pt/1.2 Dela, Golos, sans-serif; color: var(--green); }
+    .sheet h2 { margin-top: 13pt; font: 40pt/1.18 Dela, Golos, sans-serif; }
+    .chorus-title { margin-top: 25pt; font-size: 17pt; }
+    .stanza { margin-top: 22pt; }
+    .chorus .stanza { margin-top: 24pt; }
+    .verse .stanza + .stanza { margin-top: 60pt; }
+    .song-columns, .dialogue-columns {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 25pt;
+    }
+    .song-columns h3 { margin-bottom: 2pt; font-size: 12pt; }
+    .song-line {
+      min-height: 29pt; padding: 2pt 0; display: flex; align-items: end;
+      border-bottom: 0.5pt solid #a4a4a4; font-size: 13pt; line-height: 1.18;
+      white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .chorus .song-line { min-height: 36pt; }
+    .song-line.cue { border-color: #78a4b5; }
+    .song-line:not(:empty) { border-color: transparent; }
+    .xitsonga {
+      width: fit-content; max-width: 100%; margin: 18pt auto 0;
+      color: var(--rust); font: 14pt/21pt Literata, serif; white-space: pre-line;
+    }
+    .picture-prompt { margin: 25pt 0 36pt; font-size: 16pt; }
+    .pictures { display: flex; justify-content: center; gap: 34pt; }
+    .pictures + .pictures { margin-top: 51pt; }
+    .pictures img { width: 112pt; height: 112pt; max-width: 26%; object-fit: contain; }
+    .dialogue-columns { margin-top: 20pt; }
+    .dialogue-group + .dialogue-group, .car + .dialogue-group { margin-top: var(--dialogue-gap); }
+    .turn { white-space: pre-line; }
+    .turn + .turn { margin-top: 7pt; }
+    .turn p { font: 13pt/16pt Golos, sans-serif; }
+    .turn p.cue { padding-left: 9pt; font-size: 11.1pt; line-height: 15pt; }
+    .cue { color: var(--blue); }
+    .gloss { color: var(--orange); }
+    .car { border-left: 1.5pt solid var(--green); padding-left: 10.5pt; }
+    .car-quiz { margin-top: 6pt; font-size: 11.4pt; line-height: 17pt; }
+    @media screen and (max-width: 630px) {
+      .fields { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .sheet { min-height: 0; padding: 16px 16px 26px; }
+      .sheet h2 { font-size: clamp(24px, 8vw, 40pt); overflow-wrap: anywhere; }
+      .song-columns { column-gap: 16px; }
+      .song-line { font-size: 14px; }
+      .pictures { gap: 12px; }
+      .pictures + .pictures { margin-top: 15pt; }
+      .pictures img { height: 80pt; }
+      .dialogue-columns { grid-template-columns: minmax(0, 1fr); gap: var(--dialogue-gap); }
+    }
+    @page { size: A4; margin: 0; }
+    @media print {
+      html, body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .toolbar, .editor { display: none; }
+      main { display: block; padding: 0; }
+      .sheet {
+        width: 210mm; min-height: 0; height: 296.8mm; padding-bottom: 20pt;
+        margin: 0; box-shadow: none; break-after: page;
+      }
+      .sheet:last-child { break-after: auto; }
+    }
+  </style>
+  <!-- FONT LICENSES -->
+</head>
+<body>
+  <header class="toolbar"><div class="bar">
+    <h1>жва́чка · Редактор</h1>
+    <button type="submit" form="editor">Печать</button>
+  </div></header>
+  <form class="editor" id="editor" autocomplete="off" novalidate>
+    <fieldset>
+      <legend>Припе́в</legend>
+      <div class="fields">
+        <label>Кири́ллица<textarea id="chorus-ru" rows="4" data-count="4" spellcheck="false" autocapitalize="off"></textarea></label>
+        <label class="cue">Трансли́т<textarea id="chorus-cue" rows="4" data-count="4" spellcheck="false" autocapitalize="off"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Купле́т 1</legend>
+      <div class="fields">
+        <label>Кири́ллица<textarea id="verse-ru" rows="8" data-count="8" spellcheck="false" autocapitalize="off"></textarea></label>
+        <label class="cue">Трансли́т<textarea id="verse-cue" rows="8" data-count="8" spellcheck="false" autocapitalize="off"></textarea></label>
+      </div>
+    </fieldset>
+    <p class="field-error" role="status" hidden></p>
+  </form>
+  <main><!-- PAGES --></main>
+  <script>
+    const form = document.querySelector('#editor');
+    const fields = [...form.querySelectorAll('textarea')];
+    const error = form.querySelector('.field-error');
+    const storageKey = 'zhiza-zhvachka-editor-v1';
+    const slots = new Map(fields.map(field => [
+      field.id, [...document.querySelectorAll(`[data-field="${field.id}"]`)],
+    ]));
+
+    function updatePreview() {
+      let extraLines = false;
+      for (const field of fields) {
+        const lines = field.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        const tooMany = lines.length > Number(field.dataset.count);
+        field.setCustomValidity(tooMany ? 'Лишние строки' : '');
+        extraLines ||= tooMany;
+        for (const slot of slots.get(field.id)) {
+          slot.textContent = lines[Number(slot.dataset.line)] ?? '';
+        }
+      }
+      error.textContent = extraLines ? 'Лишние строки' : '';
+      error.hidden = !extraLines;
+    }
+
+    try {
+      const draft = JSON.parse(localStorage.getItem(storageKey));
+      for (const field of fields) {
+        if (typeof draft?.[field.id] === 'string') field.value = draft[field.id];
+      }
+    } catch {
+      // The editor also works when browser storage is unavailable.
+    }
+    updatePreview();
+
+    form.addEventListener('input', () => {
+      updatePreview();
+      const draft = Object.fromEntries(fields.map(field => [field.id, field.value]));
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(draft));
+      } catch {
+        // Keep the current edits usable without storage.
+      }
+    });
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (form.reportValidity()) window.print();
+    });
+    window.addEventListener('beforeprint', updatePreview);
+  </script>
+</body>
+</html>

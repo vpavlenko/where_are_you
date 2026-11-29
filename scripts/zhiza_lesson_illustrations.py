@@ -38,8 +38,8 @@ ARTWORK = {
 }
 
 
-def draw_object(canvas, key, center_x, center_y, size, color=None):
-    """Place one sourced vector in the requested square and apply its tint."""
+def object_svg(key, color=None):
+    """Return the sourced SVG in its vocabulary or exercise colours."""
     default, recipe = ARTWORK[key]
     base = HexColor(color or default)
     svg = (ART_DIR / f"{key}.svg").read_text(encoding="utf-8")
@@ -47,7 +47,12 @@ def draw_object(canvas, key, center_x, center_y, size, color=None):
         tint = linearlyInterpolatedColor(base, black if amount < 0 else white, 0, 1, abs(amount))
         prefix, _, _ = original.partition("#")
         svg = svg.replace(original, f"{prefix}#{tint.hexval()[2:]}")
-    drawing = svg2rlg(BytesIO(svg.encode("utf-8")))
+    return svg
+
+
+def draw_object(canvas, key, center_x, center_y, size, color=None):
+    """Place one sourced vector in the requested square."""
+    drawing = svg2rlg(BytesIO(object_svg(key, color).encode("utf-8")))
     scale = 0.88 * size / max(drawing.width, drawing.height)
     canvas.saveState()
     canvas.translate(center_x - drawing.width * scale / 2, center_y - drawing.height * scale / 2)
