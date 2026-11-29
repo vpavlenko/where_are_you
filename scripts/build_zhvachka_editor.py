@@ -14,7 +14,7 @@ from zhiza_lesson_illustrations import object_svg
 TEMPLATE = Path(__file__).with_name("zhvachka-editor.html")
 OUTPUT = handout.ROOT / "output/html/zhvachka-editor.html"
 PICTURE_PROMPT = "Exercise. Recall names of these words:"
-TITLES = ("жва́чка", "Купле́т 1", "Упражне́ние", "Диало́ги")
+TITLES = ("жва́чка", "Упражне́ние", "Диало́ги")
 
 
 def data_uri(data, kind):
@@ -65,7 +65,7 @@ def song_stanza(section, translation, offset=0):
     tsonga = "\n".join(escape(line) for line in translation)
     return (
         '<section class="stanza"><div class="song-columns">'
-        f'<h3>Кири́ллица</h3><h3 class="cue">Трансли́т</h3>{slots}</div>'
+        f'<h4>Кири́ллица</h4><h4 class="cue">Трансли́т</h4>{slots}</div>'
         f'<p class="xitsonga" lang="ts">{tsonga}</p></section>'
     )
 
@@ -75,10 +75,19 @@ def picture_page():
         f'<img src="{data_uri(object_svg(key).encode("utf-8"), "image/svg+xml")}" alt="">'
         for key in handout.PICTURES
     ]
+    pronouns = "".join(
+        f'<label class="pronoun"><span class="pronoun-word">{escape(russian)}</span>'
+        f'<span class="cue">{escape(cue)}</span>'
+        f'<input class="translation-field" id="pronoun-{key}" aria-label="Перево́д «{escape(russian)}»"'
+        ' type="text" autocomplete="off" spellcheck="false">'
+        '<span class="translation-copy" aria-hidden="true"></span></label>'
+        for key, russian, cue in handout.PRONOUNS
+    )
     return (
         f'<h3 class="picture-prompt" lang="en">{PICTURE_PROMPT}</h3>'
         f'<div class="pictures">{"".join(images[:3])}</div>'
         f'<div class="pictures">{"".join(images[3:])}</div>'
+        f'<section class="pronouns"><h3>Местоиме́ния</h3><div class="pronoun-columns">{pronouns}</div></section>'
     )
 
 
@@ -109,16 +118,16 @@ def dialogue_page():
 
 
 def build():
-    chorus = '<h3 class="chorus-title">Припе́в</h3>' + song_stanza("chorus", handout.CHORUS_XITSONGA)
+    chorus = song_stanza("chorus", handout.CHORUS_XITSONGA)
     verse = "".join(
         song_stanza("verse", stanza, offset)
         for offset, stanza in zip((0, len(handout.VERSE_XITSONGA[0])), handout.VERSE_XITSONGA, strict=True)
     )
     pages = (
-        page(TITLES[0], chorus, "song chorus"),
-        page(TITLES[1], verse, "song verse"),
-        page(TITLES[2], picture_page()),
-        page(TITLES[3], dialogue_page(), "dialogues"),
+        page(TITLES[0], f'<section class="song-section"><h3>Припе́в</h3>{chorus}</section>'
+             f'<section class="song-section"><h3>Купле́т 1</h3>{verse}</section>', "song"),
+        page(TITLES[1], picture_page()),
+        page(TITLES[2], dialogue_page(), "dialogues"),
     )
     license_files = ("delagothicone-OFL.txt", "golostext-OFL.txt", "literata-OFL.txt")
     licenses = "\n".join((handout.FONTS / file).read_text(encoding="utf-8") for file in license_files)

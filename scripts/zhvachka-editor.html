@@ -10,7 +10,7 @@
     /* PALETTE */
     * { box-sizing: border-box; }
     body { margin: 0; color: var(--ink); background: #eff2ec; font-family: Golos, sans-serif; }
-    p, h1, h2, h3, fieldset { margin: 0; }
+    p, h1, h2, h3, h4, fieldset { margin: 0; }
     :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
     .toolbar {
       position: sticky; z-index: 1; top: 0; background: #fff;
@@ -54,14 +54,14 @@
     .sheet-header { border-bottom: 0.55pt solid var(--line); padding-bottom: 14pt; }
     .wordmark { display: block; font: 13pt/1.2 Dela, Golos, sans-serif; color: var(--green); }
     .sheet h2 { margin-top: 13pt; font: 40pt/1.18 Dela, Golos, sans-serif; }
-    .chorus-title { margin-top: 25pt; font-size: 17pt; }
-    .stanza { margin-top: 22pt; }
-    .chorus .stanza { margin-top: 17pt; }
-    .verse .stanza + .stanza { margin-top: 30pt; }
+    .song-section { margin-top: 20pt; }
+    .song-section + .song-section { margin-top: 22pt; }
+    .song-section h3 { margin-bottom: 9pt; font-size: 17pt; }
+    .stanza + .stanza { margin-top: 19pt; }
     .song-columns, .dialogue-columns {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 25pt;
     }
-    .song-columns h3 { margin-bottom: 2pt; font-size: 12pt; }
+    .song-columns h4 { margin-bottom: 2pt; font-size: 12pt; }
     .song-line {
       min-height: 18pt; padding: 0.5pt 0; display: flex; align-items: center;
       border-bottom: 0.5pt solid #a4a4a4; font-size: 13pt; line-height: 1.25;
@@ -70,13 +70,24 @@
     .song-line.cue { border-color: #78a4b5; }
     .song-line:not(:empty) { border-color: transparent; }
     .xitsonga {
-      width: fit-content; max-width: 100%; margin: 14pt auto 0;
+      width: fit-content; max-width: 100%; margin: 10pt auto 0;
       color: var(--rust); font: 14pt/18pt Literata, serif; white-space: pre-line;
     }
     .picture-prompt { margin: 25pt 0 36pt; font-size: 16pt; }
     .pictures { display: flex; justify-content: center; gap: 34pt; }
     .pictures + .pictures { margin-top: 51pt; }
     .pictures img { width: 112pt; height: 112pt; max-width: 26%; object-fit: contain; }
+    .pronouns { margin-top: 38pt; }
+    .pronouns h3 { margin-bottom: 15pt; font-size: 16pt; }
+    .pronoun-columns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14pt; }
+    .pronoun { gap: 0; text-align: center; font: 11.1pt/15pt Golos, sans-serif; }
+    .pronoun-word { font-size: 13pt; font-weight: 700; line-height: 17pt; }
+    .translation-field, .translation-copy {
+      width: 100%; min-width: 0; min-height: 21pt; padding: 0;
+      border: 0; border-bottom: 0.5pt solid #a4a4a4; color: var(--rust);
+      background: transparent; text-align: center; font: 12pt/18pt Golos, sans-serif;
+    }
+    .translation-copy { display: none; overflow-wrap: anywhere; }
     .dialogue-columns { margin-top: 20pt; }
     .dialogue-group + .dialogue-group, .car + .dialogue-group { margin-top: var(--dialogue-gap); }
     .turn { white-space: pre-line; }
@@ -96,12 +107,16 @@
       .pictures { gap: 12px; }
       .pictures + .pictures { margin-top: 15pt; }
       .pictures img { height: 80pt; }
+      .pronouns { margin-top: 27pt; }
+      .pronoun-columns { gap: 8px; }
       .dialogue-columns { grid-template-columns: minmax(0, 1fr); gap: var(--dialogue-gap); }
     }
     @page { size: A4; margin: 0; }
     @media print {
       html, body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       .toolbar, .editor { display: none; }
+      .translation-field { display: none; }
+      .translation-copy { display: block; }
       main { display: block; padding: 0; }
       .sheet {
         width: 210mm; min-height: 0; height: 296.8mm; padding-bottom: 20pt;
@@ -137,16 +152,18 @@
   <main><!-- PAGES --></main>
   <script>
     const form = document.querySelector('#editor');
-    const fields = [...form.querySelectorAll('textarea')];
+    const songFields = [...form.querySelectorAll('textarea')];
+    const translations = [...document.querySelectorAll('.translation-field')];
+    const fields = [...songFields, ...translations];
     const error = form.querySelector('.field-error');
     const storageKey = 'zhiza-zhvachka-editor-v1';
-    const slots = new Map(fields.map(field => [
+    const slots = new Map(songFields.map(field => [
       field.id, [...document.querySelectorAll(`[data-field="${field.id}"]`)],
     ]));
 
     function updatePreview() {
       let extraLines = false;
-      for (const field of fields) {
+      for (const field of songFields) {
         const lines = field.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
         const tooMany = lines.length > Number(field.dataset.count);
         field.setCustomValidity(tooMany ? 'Лишние строки' : '');
@@ -155,6 +172,7 @@
           slot.textContent = lines[Number(slot.dataset.line)] ?? '';
         }
       }
+      for (const field of translations) field.nextElementSibling.textContent = field.value;
       error.textContent = extraLines ? 'Лишние строки' : '';
       error.hidden = !extraLines;
     }
@@ -169,7 +187,7 @@
     }
     updatePreview();
 
-    form.addEventListener('input', () => {
+    function saveDraft() {
       updatePreview();
       const draft = Object.fromEntries(fields.map(field => [field.id, field.value]));
       try {
@@ -177,7 +195,8 @@
       } catch {
         // Keep the current edits usable without storage.
       }
-    });
+    }
+    for (const field of fields) field.addEventListener('input', saveDraft);
 
     form.addEventListener('submit', event => {
       event.preventDefault();

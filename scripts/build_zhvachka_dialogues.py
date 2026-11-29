@@ -70,6 +70,13 @@ DIALOGUES_RIGHT = (
     ),
 )
 PICTURES = ("sun", "head", "hair", "notebook", "gum")
+PRONOUNS = (
+    ("ya", "я", "ya"),
+    ("ty", "ты", "tы"),
+    ("on", "он", "on"),
+    ("ona", "она́", "aná"),
+    ("ono", "оно́", "anó"),
+)
 CHORUS_XITSONGA = (
     "Chepisi hi xifihlulo,",
     "Coca-Cola hi xilalelo.",
@@ -147,7 +154,8 @@ def heading(canvas, title):
     rule(canvas, 113)
 
 
-def song_stanza(canvas, translation, top, leading):
+def song_stanza(canvas, translation, top):
+    leading = 18
     write(canvas, "Кири́ллица", MARGIN, top, 12, "Bold")
     write(canvas, "Трансли́т", RIGHT, top, 12, "Bold", BLUE)
     canvas.setLineWidth(0.5)
@@ -157,23 +165,20 @@ def song_stanza(canvas, translation, top, leading):
             y = HEIGHT - top - (index + 1) * leading
             canvas.line(x, y, x + COLUMN_WIDTH, y)
 
-    top += len(translation) * leading + 29
+    top += len(translation) * leading + 23
     block_width = max(pdfmetrics.stringWidth(line, "Literata", 14) for line in translation)
     x = (WIDTH - block_width) / 2
     for index, line in enumerate(translation):
-        write(canvas, line, x, top + index * 21, 14, "Literata", RUST)
+        write(canvas, line, x, top + index * 18, 14, "Literata", RUST)
 
 
-def chorus(canvas):
+def song(canvas):
     heading(canvas, "жва́чка")
-    write(canvas, "Припе́в", MARGIN, 155, 17, "Bold")
-    song_stanza(canvas, CHORUS_XITSONGA, 200, 36)
-
-
-def verse(canvas):
-    heading(canvas, "Купле́т 1")
+    write(canvas, "Припе́в", MARGIN, 145, 17, "Bold")
+    song_stanza(canvas, CHORUS_XITSONGA, 169)
+    write(canvas, "Купле́т 1", MARGIN, 352, 17, "Bold")
     for index, stanza in enumerate(VERSE_XITSONGA):
-        song_stanza(canvas, stanza, 155 + index * 296, 29)
+        song_stanza(canvas, stanza, 376 + index * 178)
 
 
 def exercises(canvas):
@@ -184,6 +189,19 @@ def exercises(canvas):
         for index, picture in enumerate(pictures):
             x = WIDTH / 2 + (index - (len(pictures) - 1) / 2) * pitch
             draw_object(canvas, picture, x, HEIGHT - 258 - row * 168, 128)
+    write(canvas, "Местоиме́ния", MARGIN, 530, 16, "Bold")
+    gap = 14
+    width = (WIDTH - 2 * MARGIN - gap * (len(PRONOUNS) - 1)) / len(PRONOUNS)
+    for index, (_, russian, cue) in enumerate(PRONOUNS):
+        x = MARGIN + index * (width + gap)
+        center = x + width / 2
+        ru_width = pdfmetrics.stringWidth(russian, "Bold", 13)
+        cue_width = pdfmetrics.stringWidth(cue, "Sans", 11.1)
+        write(canvas, russian, center - ru_width / 2, 560, 13, "Bold")
+        write(canvas, cue, center - cue_width / 2, 577, 11.1, color=BLUE)
+        canvas.setStrokeColor(HexColor("#a4a4a4"))
+        canvas.setLineWidth(0.5)
+        canvas.line(x, HEIGHT - 601, x + width, HEIGHT - 601)
 
 
 def dialogues(canvas):
@@ -220,7 +238,7 @@ def build():
     canvas.setTitle("жва́чка · Упражне́ния")
     canvas.setViewerPreference("PrintScaling", "None")
     canvas.setViewerPreference("Duplex", "DuplexFlipLongEdge")
-    for page in (chorus, verse, exercises, dialogues):
+    for page in (song, exercises, dialogues):
         page(canvas)
         canvas.showPage()
     canvas.save()
